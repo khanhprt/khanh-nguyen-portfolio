@@ -46,10 +46,6 @@ html:not(.h-mode) { scroll-padding-top: 100px; }
   .nav-actions > .btn { padding: 10px 12px; font-size: 0.72rem; }
   .lang-toggle { padding-inline: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .reveal, .hero-copy { opacity: 1 !important; transform: none; }
-}
 
 /* A mobile dialog lives outside the cafe section, so it owns its dark theme. */
 .contact-dialog .contact-card {

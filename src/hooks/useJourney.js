@@ -9,7 +9,7 @@ gsap.registerPlugin(ScrollTrigger);
 const sectionIds = ['home', 'experience', 'projects', 'hobbies', 'contact'];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-/** Desktop scroll timeline, mobile scene navigation, and reduced-motion fallback. */
+/** Desktop scroll timeline and mobile scene navigation. */
 export function useJourney() {
   const { t, pick, language } = useLanguage();
   const [state, setState] = useState({ mobile: false, activeSection: 'home', progress: 0, index: 0, stops: [] });
@@ -40,10 +40,9 @@ export function useJourney() {
     media.add({
       desktop: '(min-width: 901px) and (min-height: 540px)',
       mobile: '(max-width: 900px) and (orientation: portrait)',
-      reduced: '(prefers-reduced-motion: reduce)',
     }, (context) => {
-      const { desktop, mobile, reduced } = context.conditions;
-      const horizontal = (desktop || mobile) && !reduced;
+      const { desktop, mobile } = context.conditions;
+      const horizontal = desktop || mobile;
       root.classList.toggle('h-mode', horizontal);
       root.classList.toggle('m-mode', horizontal && mobile);
       root.classList.toggle('js', horizontal);
@@ -57,7 +56,7 @@ export function useJourney() {
           publish({ activeSection: active, progress: maximum > 0 ? scrollY / maximum : 0 });
         };
         controller.current = {
-          navigate(id) { document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }); },
+          navigate(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); },
           step() {},
         };
         addEventListener('scroll', onScroll, { passive: true });

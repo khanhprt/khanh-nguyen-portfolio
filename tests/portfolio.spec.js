@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { portfolio } from '../src/data/portfolio.js';
 
 async function settleScene(page) {
   // Wait for the scrubbed world, rather than assuming a fixed animation duration.
@@ -91,15 +92,33 @@ test('contact validates fields and opens email without claiming server delivery'
   }
 });
 
-test('reduced motion falls back to fully readable vertical content', async ({ page }) => {
+test('reduced motion preserves effects, layout and project navigation', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?lang=en');
-  await expect(page.locator('html')).not.toHaveClass(/h-mode/);
-  await expect(page.locator('.stage-dock')).toHaveCount(0);
-  await page.locator('#projects').scrollIntoViewIfNeeded();
-  await expect(page.locator('#proj-title')).toBeInViewport();
+  await expect(page.locator('html')).toHaveClass(/h-mode/);
+  await expect(page.locator('.px-intro')).toBeAttached();
+  await expect(page.locator('.pulse')).toHaveCSS('animation-name', 'pix-blink');
+  await expect(page.locator('.px-intro')).toHaveCount(0);
+  if (testInfo.project.name === 'mobile') {
+    await expect(page.locator('.stage-dock')).toHaveCount(1);
+    await page.locator('.dock-tabs button').nth(2).click();
+    await page.locator('.dock-next').click();
+  } else {
+    await page.locator('.nav-links a[href="#projects"]').click();
+  }
+  await expect(page.locator('.frame').first()).toBeInViewport();
+  await settleScene(page);
   await page.locator('.frame').first().click();
-  await expect(page.locator('dialog[open] h3')).toHaveText('POD Fulfillment');
+  await expect(page.locator('dialog[open] h3')).toHaveText(portfolio.projects[0].title);
+  await page.keyboard.press('Escape');
+  const position = await page.locator('#track').evaluate((element) => element.getBoundingClientRect().x);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveClass(/h-mode/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveClass(/h-mode/);
+  await expect(page.locator('.pulse')).toHaveCSS('animation-name', 'pix-blink');
+  await expect.poll(() => page.locator('#track').evaluate((element) => element.getBoundingClientRect().x)).toBeCloseTo(position, 0);
+  await expect(page.locator('.pin-spacer')).toHaveCount(testInfo.project.name === 'mobile' ? 0 : 1);
 });
 
 test('resize keeps content and navigation usable without duplicate docks', async ({ page }) => {

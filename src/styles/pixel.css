@@ -251,10 +251,6 @@ html:not(.h-mode) .walker { display: none; }
 .sheet-panel { border-radius: 0; background: #22362b; border-top: 3px solid var(--ink); box-shadow: none; }
 .coach { border: 3px solid var(--ink); border-radius: 0; box-shadow: 4px 4px 0 var(--ink); }
 
-@media (prefers-reduced-motion: reduce) {
-  .pixel-walker, .actor { transform: scaleX(var(--facing, 1)); }
-  .pulse { animation: none; }
-}
 
 /* ---------- Cảnh trạm: chuyển động pixel (steps để giữ nhịp khung hình) ---------- */
 .h-mode .building.station-art { height: 44vh; }
@@ -295,11 +291,6 @@ html:not(.h-mode) .walker { display: none; }
 /* Rê chuột vào trạm hoặc dự án: cảnh sống động hơn. */
 .station:hover .px-scene *, .frame:hover .px-scene *, .hobby:hover .px-scene * { animation-duration: 0.5s !important; }
 
-@media (prefers-reduced-motion: reduce) {
-  .px-blink, .px-blink-b, .px-flicker, .px-bob, .px-spin, .px-spin-slow, .px-spin-rev, .px-belt, .px-type, .px-type-b, .px-type-c, .px-type-d { animation: none; }
-  .station-art { transition: none; }
-  .station:hover .station-art { transform: none; }
-}
 
 /* Workstations are assembled from separate character, furniture and screen layers. */
 .actor { background: none; width: 280px; height: auto; aspect-ratio: 1 / 1; }
@@ -317,7 +308,6 @@ html:not(.h-mode) .walker { display: none; }
 @keyframes px-smoke { to { transform: translate(8px, -16px); opacity: 0; } }
 .px-roller { animation: px-roller 0.8s steps(2) infinite; }
 @keyframes px-roller { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .action-signal, .px-smoke, .px-roller { animation: none; } }
 
 /* Keep Vietnamese typography consistent instead of mixing fallback glyphs. */
 html:lang(vi) { --pix: 'Inter Variable', system-ui, sans-serif; }
@@ -367,16 +357,27 @@ a, button, [role='button'] { cursor: pointer; }
 
 /* Pixel simulations inspired by the project recordings. */
 .pixel-vision > .project-simulation { display: block; width: 100%; height: 100%; }
-.sim-camera-alert { animation: sim-alert 1.5s steps(1) infinite; }
-.sim-aerial { animation: sim-aerial 7s steps(24) infinite alternate; }
-.sim-worker { animation: sim-worker 8s steps(40) infinite; }
-.sim-zone-alert { animation: sim-zone-alert 8s steps(1) infinite; }
-@keyframes sim-alert { 50% { opacity: .35; } }
-@keyframes sim-aerial { to { transform: translate(-12px, -6px); } }
-@keyframes sim-worker { 0% { transform: translate(93px, -55px); } 70%, 100% { transform: translate(103px, 90px); } }
-@keyframes sim-zone-alert { 0%, 42%, 100% { opacity: 0; } 55%, 75% { opacity: 1; } 65%, 85% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .sim-camera-alert, .sim-aerial, .sim-worker, .sim-zone-alert { animation: none; } .sim-worker { transform: translate(103px, 65px); } }
 
+.pixel-vision:has(.project-simulation) { background: #102330; }
+.sim-alarm { animation: signal 1s steps(2) infinite alternate; }
+.sim-flare, .sim-spark { animation: flame .36s steps(3) infinite alternate; }
+.sim-spark { animation-delay: -.28s; }
+.sim-smoke { animation: smoke 2s steps(12) infinite; }
+.sim-belt { animation: conveyor 3s steps(36) infinite; }
+.sim-pass { animation: verify 3s steps(1) infinite; }
+.sim-scan { animation: read-board 1.5s steps(18) infinite alternate; }
+.sim-fly { animation: survey 6s steps(60) infinite alternate; }
+.sim-worker { animation: enter-zone 7s steps(36) infinite alternate; }
+.sim-zone { animation: warning 7s steps(1) infinite alternate; }
+@keyframes signal { to { opacity: .55; } }
+@keyframes flame { to { transform: translateY(-11px); } }
+@keyframes smoke { to { transform: translate(14px,-54px); opacity: 0; } }
+@keyframes conveyor { 50%,100% { transform: translateX(100px); } }
+@keyframes verify { 0% { opacity: 0; } 75% { opacity: 1; } }
+@keyframes read-board { to { transform: translateY(66px); } }
+@keyframes survey { to { transform: translate(-32px,-17px); } }
+@keyframes enter-zone { from { transform: translate(17px,112px); } 80%,100% { transform: translate(135px,112px); } }
+@keyframes warning { 0% { opacity: 0; } 23%,100% { opacity: 1; } }
 /* A single transparent illustration keeps the seated workstation cohesive. */
 .workstation-actor .workstation-image { position: absolute; left: -20%; bottom: 0; width: 150%; height: 100%; object-fit: contain; object-position: center bottom; image-rendering: auto; }
 
@@ -427,3 +428,16 @@ a, button, [role='button'] { cursor: pointer; }
 }
 .h-mode .station[data-scene='guitar'] .station-art > svg,
 .h-mode .station[data-scene='movies'] .station-art > svg { position: relative; z-index: 1; }
+
+.action-person, .pixel-walker, .workstation-image {
+  image-rendering: pixelated;
+  filter: saturate(1.22) contrast(1.06) drop-shadow(2px 2px 0 #233b3440);
+}
+.action-person, .workstation-image { transform-origin: bottom; animation: idle-pose 3.6s steps(3) infinite alternate; }
+@keyframes idle-pose { to { transform: scaleY(.988); } }
+.field-drone, .field-display { position: absolute; width: 32%; right: -5%; top: 6%; animation: hover-kit 2s steps(6) infinite alternate; }
+.field-drone { width: 44%; right: -19%; top: -6%; }
+.rotors { animation: signal .09s steps(1) infinite alternate; }
+[data-scene='inspection'] .field-display { top: 15%; right: 3%; }
+[data-scene='safety'] .field-display { top: 2%; right: -22%; }
+@keyframes hover-kit { to { transform: translateY(-6px); } }

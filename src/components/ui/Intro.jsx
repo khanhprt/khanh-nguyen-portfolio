@@ -14,7 +14,7 @@ function alreadySeen() {
  * Chỉ chạy một lần mỗi phiên; bấm, gõ phím hoặc cuộn sẽ bỏ qua ngay.
  */
 export function Intro() {
-  const [show, setShow] = useState(() => !alreadySeen() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [show, setShow] = useState(() => !alreadySeen());
   useEffect(() => {
     if (!show) return undefined;
     const finish = () => {
